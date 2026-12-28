@@ -44,23 +44,36 @@ except ImportError:
     HOTKEYS_AVAILABLE = False
 
 
-# ---------- SETTINGS: preserve the exact PDI field sequence ----------
-START_DELAY = 8
-AFTER_ITEM_DELAY = 1.50
-AFTER_PASTE_DELAY = 0.55
-TAB_DELAY = 0.40
-ROW_DELAY = 0.90
+# ---------- SETTINGS: faster timing; PDI field sequence unchanged ----------
+START_DELAY = 5
+AFTER_ITEM_DELAY = 0.35
+AFTER_PASTE_DELAY = 0.15
+TAB_DELAY = 0.10
+ROW_DELAY = 0.15
 
 pyautogui.FAILSAFE = True
-pyautogui.PAUSE = 0.05
+pyautogui.PAUSE = 0.02
 
 
-def as_text(value):
+def as_text(value, numeric_two_decimals=False):
+    """Convert Excel values to text; optionally preserve numeric values as 0.00."""
     if value is None:
         return ""
+    if numeric_two_decimals:
+        try:
+            # Whole numbers get two decimal places (16 -> 16.00).
+            # Existing decimal values keep their full precision (0.94568 -> 0.94568).
+            number_text = str(value).replace(",", "").strip()
+            number = float(number_text)
+            if number == int(number):
+                return f"{number:.2f}"
+            return number_text
+        except (TypeError, ValueError):
+            pass
+
     try:
         number = float(value)
-        if number.is_integer():
+        if number == int(number):
             return str(int(number))
     except (TypeError, ValueError):
         pass
@@ -96,11 +109,13 @@ def load_rows(excel_file):
                 )
             rows.append({
                 "excel_row": row_number,
-                "item": as_text(item),
+                # Numeric fields are pasted with two decimal places.
+                # Example: Excel 16 becomes "16.00" in PDI.
+                "item": as_text(item, numeric_two_decimals=True),
                 "code": as_text(code),
-                "qty": as_text(qty),
-                "cost": as_text(cost),
-                "retail": as_text(retail),
+                "qty": as_text(qty, numeric_two_decimals=True),
+                "cost": as_text(cost, numeric_two_decimals=True),
+                "retail": as_text(retail, numeric_two_decimals=True),
             })
 
         if not rows:
