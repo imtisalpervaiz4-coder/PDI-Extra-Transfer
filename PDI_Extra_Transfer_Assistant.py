@@ -46,10 +46,10 @@ except ImportError:
 
 # ---------- SETTINGS: faster timing; PDI field sequence unchanged ----------
 START_DELAY = 5
-AFTER_ITEM_DELAY = 0.30
-AFTER_PASTE_DELAY = 0.12
-TAB_DELAY = 0.09
-ROW_DELAY = 0.10
+AFTER_ITEM_DELAY = 0.40
+AFTER_PASTE_DELAY = 0.15
+TAB_DELAY = 0.10
+ROW_DELAY = 0.15
 
 pyautogui.FAILSAFE = True
 pyautogui.PAUSE = 0.02
